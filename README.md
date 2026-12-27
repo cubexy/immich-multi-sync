@@ -1,21 +1,37 @@
-# immich-multi-sync
+<p align="center">
+<img width="160" alt="Logo" src="web/public/favicon.svg" />
+</p>
+<h1 align="center">Immich Multi Sync</h1>
+<p align="center">
+<img alt="GitHub Tag" src="https://img.shields.io/github/v/tag/cubexy/immich-multi-sync">
+<img alt="GitHub Issues or Pull Requests" src="https://img.shields.io/github/issues/cubexy/immich-multi-sync">
+<img alt="Python badge" src="https://shields.io/badge/Python-3776AB?logo=Python&logoColor=FFF&style=flat-square">
+<img alt="TypeScript badge" src="https://shields.io/badge/TypeScript-3178C6?logo=TypeScript&logoColor=FFF&style=flat-square">
+</p>
 
-Keeps albums on two or more Immich servers in sync, using only stock Immich APIs.
+**Immich Multi Sync** is a self-hosted service that keeps albums on two or more Immich servers in sync. It sits between the servers, uses only stock Immich APIs and signs in to each server as an ordinary user that the albums are shared with.
 
 This is an unofficial project and not affiliated with Immich or FUTO.
 
-The service sits between the servers and signs in to each of them as an ordinary user that the albums are shared with. For every sync it compares the linked albums on a schedule and:
+## Showcase
 
-- downloads the originals an album does not have yet and uploads them to its server
-- keeps file name, dates and the video part of live photos
-- only adds a photo to the album when the server already has the same file
-- takes photos out of the other albums when they were removed from one, if you turn that on for the sync (they are only detached from the album, not deleted)
+<img width="900" alt="Overview of all syncs" src="docs/syncs.png" />
+<img width="560" alt="Creating a sync" src="docs/new-sync.png" />
+<img width="231" alt="A sync on a phone" src="docs/phone.png" />
 
-Each album in a sync sends and receives, only sends or only receives. Everything is set up in a web interface that works on a phone as well.
+## Features
 
-![Overview of all syncs](docs/syncs.png)
+- Sync albums between two or more servers on a schedule
+- Choose for each album whether it sends and receives, only sends or only receives
+- Copy the originals with file name, dates and the video part of live photos
+- Photos the Sync user already has are only added to the album and not uploaded again
+- Sync removals as well if you want, the photos are only taken out of the album and not deleted
+- Web interface for desktop and phone, protected by a password and an authenticator app
+- A little bee that shows how your syncs are doing, just turn it on in the settings! 🐝
 
-## Setup on every Immich server
+## Installation
+
+### 1. Prepare every Immich server
 
 1. Create an ordinary user, for example "Sync"
 2. Log in as that user and create an API key (Account Settings → API Keys) with these permissions:
@@ -29,7 +45,9 @@ Each album in a sync sends and receives, only sends or only receives. Everything
    - `user.read`
 3. Log in as the owner of the album and share it with the Sync user as **Editor**. Viewer is enough for an album that only sends
 
-## docker compose
+### 2. Start the container
+
+Create a `docker-compose.yml`:
 
 ```yaml
 services:
@@ -53,34 +71,26 @@ mkdir data
 sudo chown 1000:1000 data
 ```
 
-| Variable              | Required | Default          | Description                                                                         |
-| --------------------- | -------- | ---------------- | ----------------------------------------------------------------------------------- |
-| `SECRET_KEY`          | no       | `secret.key`     | Encrypts the saved API keys. Without it a key is generated into `/data/secret.key`  |
-| `FORWARDED_ALLOW_IPS` | no       | private networks | Addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` count  |
-| `LOG_LEVEL`           | no       | `INFO`           | `DEBUG`, `INFO`, `WARNING` or `ERROR`                                               |
-
 The container needs free disk space for the largest files it copies.
 
-## First start
+### 3. Set up the app
 
 1. Open `http://<your server>:8080` right after starting, because the first visitor chooses the password
 2. Choose a password, scan the QR code with an authenticator app and enter the code it shows
 3. Add each Immich server with its address and the API key of the Sync user. The address must be reachable from inside the container and is also used for the links to the albums
 
-## Creating a sync
+## Usage
+
+### Creating a sync
 
 1. Choose **New sync** and pick an album on each server, or paste the link of an album
 2. Decide for each album whether it sends and receives, only sends or only receives
 3. Set how often to check for new photos and whether removals are synced as well. **Sync removals** can turn itself off again after a day, a week, a month or on a date you choose
 4. **Start sync** begins with the first run right away
 
-![Creating a sync](docs/new-sync.png)
-
 A sync can be paused, resumed, started by hand and changed at any time. Pausing stops a running copy and nothing is copied twice afterwards. Deleting a sync leaves all photos where they are.
 
-![A sync on a phone](docs/phone.png)
-
-## Lost password or authenticator
+### Lost password or authenticator
 
 ```sh
 docker exec -it immich_multi_sync python -m immich_multi_sync reset-login
@@ -88,11 +98,17 @@ docker exec -it immich_multi_sync python -m immich_multi_sync reset-login
 
 Then open the page again right away and choose a new password. Servers and syncs stay.
 
-## Backup
+## Configuration
 
-Stop the container and copy the whole `/data` folder. It contains the database `immich-multi-sync.db` and `secret.key`, which decrypts the API keys. Without `secret.key` (or your `SECRET_KEY`) the backup is of little use, because every API key has to be entered again. Anyone who has both files can read the keys, so keep the backup private.
+### Environment variables
 
-## Reverse proxy
+| Variable              | Required | Default          | Description                                                                         |
+| --------------------- | -------- | ---------------- | ----------------------------------------------------------------------------------- |
+| `SECRET_KEY`          | no       | `secret.key`     | Encrypts the saved API keys. Without it a key is generated into `/data/secret.key`  |
+| `FORWARDED_ALLOW_IPS` | no       | private networks | Addresses of reverse proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` count  |
+| `LOG_LEVEL`           | no       | `INFO`           | `DEBUG`, `INFO`, `WARNING` or `ERROR`                                               |
+
+### Reverse proxy
 
 Use HTTPS when the page is reachable from outside. The proxy has to pass `X-Forwarded-For` and `X-Forwarded-Proto`, otherwise the login cookie is not marked as secure and all visitors share one limit for wrong passwords. It must not buffer `/api/events`, which carries the live updates. Caddy does all of this without extra settings:
 
@@ -101,6 +117,10 @@ sync.example.com {
     reverse_proxy immich-multi-sync:8080
 }
 ```
+
+### Backup
+
+Stop the container and copy the whole `/data` folder. It contains the database `immich-multi-sync.db` and `secret.key`, which decrypts the API keys. Without `secret.key` (or your `SECRET_KEY`) the backup is of little use, because every API key has to be entered again. Anyone who has both files can read the keys, so keep the backup private.
 
 ## Limitations
 
@@ -112,16 +132,21 @@ sync.example.com {
 - A photo taken out of an album stays in the library of the Sync user, and if it is in the trash there, it has to be restored in Immich before it can be synced again
 - Photos of an external library are downloaded once to learn their real checksum
 
-## End to end test
+## Tech Stack
 
-`e2e/` runs the service against real Immich servers. It creates its own users and albums and deletes them afterwards, so use test servers with an API key of the admin that has all permissions.
+```
+- Web
+  - Router: React Router
+  - UI:     Tailwind CSS / React
+  - Build:  Vite
 
-```sh
-export IMMICH_A_URL=http://127.0.0.1:2283 IMMICH_A_ADMIN_KEY=...
-export IMMICH_B_URL=http://127.0.0.1:2284 IMMICH_B_ADMIN_KEY=...
-cd server
-uv run --with pillow python -m pytest ../e2e -c ../e2e/pytest.ini -n 4 --dist worksteal -m "not stops_server"
-uv run --with pillow python -m pytest ../e2e -c ../e2e/pytest.ini -m stops_server
+- Server
+  - API:    FastAPI
+  - DB:     SQLite (SQLAlchemy)
 ```
 
-`IMAGE` tests a built image instead of the source. `IMMICH_B_CONTAINER` names the container the second command stops and starts again. `IMMICH_A_EXTERNAL_DIR` and `IMMICH_A_EXTERNAL_PATH` are the folder for an external library on the host and in the container of the first server. `ffmpeg` has to be installed.
+## Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request on the GitHub repository.
+
+See [`e2e/README.md`](e2e/README.md) for running the end to end tests against real Immich servers.
