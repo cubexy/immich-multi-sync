@@ -2,6 +2,8 @@
 
 Keeps albums on two or more Immich servers in sync, using only stock Immich APIs.
 
+This is an unofficial project and not affiliated with Immich or FUTO.
+
 The service sits between the servers and signs in to each of them as an ordinary user that the albums are shared with. For every sync it compares the linked albums on a schedule and:
 
 - downloads the originals an album does not have yet and uploads them to its server

@@ -45,6 +45,16 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Back" }).tap();
     await expect(page).toHaveURL("/syncs/2");
   });
+
+  test("the settings show the version", async ({ page, open }) => {
+    await open("full", "/settings");
+    await expect(page.getByRole("link", { name: "on GitHub" })).toHaveText(/^\d+\.\d+\.\d+$/);
+  });
+});
+
+test("the sidebar shows the version", async ({ page, open }) => {
+  await open("full");
+  await expect(page.getByRole("link", { name: "on GitHub" })).toHaveText(/^\d+\.\d+\.\d+$/);
 });
 
 for (const [scenario, path] of [

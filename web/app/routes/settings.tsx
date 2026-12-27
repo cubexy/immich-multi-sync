@@ -6,6 +6,7 @@ import type { Totp } from "~/api/types";
 import { Username } from "~/components/AuthPage";
 import { Page } from "~/components/Page";
 import { TotpSetup } from "~/components/TotpSetup";
+import { Version } from "~/components/Version";
 import { getTheme, setTheme, type Theme } from "~/lib/theme";
 import { Button } from "~/ui/Button";
 import { Choices } from "~/ui/Choices";
@@ -65,6 +66,7 @@ export default function Settings() {
           </Button>
         </Row>
       </div>
+      <Version className="mt-3 sidebar:hidden" />
       <Modal open={open === "password"} onOpenChange={close} title="Change password">
         <PasswordForm onDone={close} />
       </Modal>

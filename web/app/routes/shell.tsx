@@ -5,6 +5,7 @@ import { api } from "~/api/client";
 import { clearServers } from "~/api/servers";
 import { clearSyncs, useLiveSyncs, useOffline, useSyncs } from "~/api/syncs";
 import { Logo } from "~/components/Logo";
+import { Version } from "~/components/Version";
 import { syncState } from "~/lib/syncState";
 import { Icon } from "~/ui/Icon";
 import { cn } from "~/ui/styles";
@@ -69,6 +70,7 @@ export default function Shell() {
             />
           ))}
         </nav>
+        <Version className="ms-5 mt-auto mb-5" />
       </aside>
       <div className="min-w-0 grow">
         <Outlet />
