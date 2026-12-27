@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "./ui/theme.css";
+
+@font-face {
+  font-family: "Google Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@theme {
+  --font-sans: "Google Sans Variable", system-ui, sans-serif;
+
+  --color-logo-red: #fa2921;
+  --color-logo-pink: #ed79b5;
+  --color-logo-yellow: #ffb400;
+  --color-logo-blue: #1e83f7;
+  --color-logo-green: #18c249;
+  --color-logo-ring: #7484e6;
+
+  --breakpoint-sidebar: 850px;
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-rise: rise 200ms ease-out;
+  --animate-sweep: sweep 1.6s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      left: -40%;
+    }
+    to {
+      left: 100%;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    letter-spacing: 0.1px;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

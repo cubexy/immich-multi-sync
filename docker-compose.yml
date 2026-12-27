@@ -1,0 +1,12 @@
+services:
+  immich-multi-sync:
+    container_name: immich_multi_sync
+    image: ghcr.io/cubexy/immich-multi-sync:latest
+    ports:
+      - 8080:8080
+    volumes:
+      - data:/data
+    restart: always
+
+volumes:
+  data:

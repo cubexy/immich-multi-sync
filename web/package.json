@@ -1,0 +1,40 @@
+{
+  "name": "immich-multi-sync-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "react-router build",
+    "dev": "react-router dev",
+    "mock": "node mock/server.ts",
+    "typecheck": "react-router typegen && tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans": "^6.0.1",
+    "@mdi/js": "^7.4.47",
+    "@react-router/node": "^8.5.5",
+    "isbot": "^5.2.10",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^4.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@react-router/dev": "^8.5.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

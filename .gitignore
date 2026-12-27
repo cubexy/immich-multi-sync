@@ -1,0 +1,11 @@
+.DS_Store
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+node_modules
+.react-router
+build
+data
+test-results
+playwright-report
