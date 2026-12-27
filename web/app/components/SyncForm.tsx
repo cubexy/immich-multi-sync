@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router";
 import { api, errorText } from "~/api/client";
 import { useAlbums, useServers } from "~/api/servers";
 import type { Album, MemberIn, Preview, Server, SyncIn } from "~/api/types";
+import { useBee } from "~/lib/beeSetting";
 import { dropDraft, readDraft, saveDraft, type Draft } from "~/lib/draft";
 import { fold, photos } from "~/lib/text";
 import { endOfDay } from "~/lib/time";
@@ -12,7 +13,9 @@ import { FieldError, Input } from "~/ui/Field";
 import { Icon } from "~/ui/Icon";
 import { Spinner } from "~/ui/Spinner";
 import { Switch } from "~/ui/Switch";
+import { cn } from "~/ui/styles";
 import { AlbumPicker } from "./AlbumPicker";
+import { Bee } from "./Bee";
 import { Cover } from "./Cover";
 import { EndInput, endValid } from "./EndInput";
 import { Flow } from "./Flow";
@@ -30,7 +33,7 @@ export type Chosen = MemberIn & {
 
 type Props = {
   initial: Draft;
-  submitText: string;
+  isNew?: boolean;
   onSubmit: (sync: SyncIn) => Promise<void>;
 };
 
@@ -51,9 +54,10 @@ function membersError(members: Chosen[]) {
   return null;
 }
 
-export function SyncForm({ initial, submitText, onSubmit }: Props) {
+export function SyncForm({ initial, isNew, onSubmit }: Props) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const bee = useBee() && isNew;
   const [draft, setDraft] = useState<Draft>(() => readDraft(pathname) ?? initial);
   const [picking, setPicking] = useState<string | null>(draft.link ?? null);
   const [showErrors, setShowErrors] = useState(false);
@@ -195,9 +199,17 @@ export function SyncForm({ initial, submitText, onSubmit }: Props) {
       <div className="flex flex-col gap-5">
         {members.length > 1 && <Outcome members={members} compare={!problem && !sameMembers} />}
         {error && <FieldError>{error}</FieldError>}
-        <Button type="submit" loading={saving} className="w-full sm:w-auto sm:self-start sm:px-8">
-          {submitText}
-        </Button>
+        <div className={cn("group/bee relative sm:self-start", bee && "mt-4")}>
+          {bee && (
+            <Bee
+              mood={saving ? "flying" : "sitting"}
+              className="absolute end-4 bottom-full -mb-0.5 [view-transition-name:bee]"
+            />
+          )}
+          <Button type="submit" loading={saving} className="w-full sm:px-8">
+            {isNew ? "Start sync" : "Save"}
+          </Button>
+        </div>
       </div>
 
       <AlbumPicker

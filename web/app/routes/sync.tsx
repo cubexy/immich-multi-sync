@@ -10,6 +10,8 @@ import { History } from "~/components/History";
 import { Page } from "~/components/Page";
 import { Status } from "~/components/Status";
 import { SyncActions } from "~/components/SyncActions";
+import { useBee } from "~/lib/beeSetting";
+import { moodOf } from "~/lib/syncState";
 import { photos } from "~/lib/text";
 import { dayText, interval, until, useNow } from "~/lib/time";
 import { Button, LinkButton } from "~/ui/Button";
@@ -24,6 +26,7 @@ export default function SyncPage({ params }: Route.ComponentProps) {
   const sync = data?.find(({ id }) => id === Number(params.id));
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
+  const bee = useBee();
 
   if (!sync)
     return (
@@ -62,7 +65,7 @@ export default function SyncPage({ params }: Route.ComponentProps) {
       }
     >
       <div className="flex flex-col gap-10">
-        <section aria-label="Albums" className="flex flex-col gap-7">
+        <section aria-label="Albums" className={bee ? "flex flex-col gap-10" : "flex flex-col gap-7"}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
             <div className="flex min-w-0 grow flex-col gap-1">
               <Status sync={sync} showFile />
@@ -75,6 +78,7 @@ export default function SyncPage({ params }: Route.ComponentProps) {
           <Flow
             members={sync.members}
             openable
+            mood={moodOf(sync)}
             caption={(member) => (
               <div className="leading-snug">
                 <p className="font-medium wrap-anywhere">{member.server_name}</p>

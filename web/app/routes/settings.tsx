@@ -4,14 +4,17 @@ import { useNavigate } from "react-router";
 import { api, errorText } from "~/api/client";
 import type { Totp } from "~/api/types";
 import { Username } from "~/components/AuthPage";
+import { Bee } from "~/components/Bee";
 import { Page } from "~/components/Page";
 import { TotpSetup } from "~/components/TotpSetup";
 import { Version } from "~/components/Version";
+import { setBee, useBee } from "~/lib/beeSetting";
 import { getTheme, setTheme, type Theme } from "~/lib/theme";
 import { Button } from "~/ui/Button";
 import { Choices } from "~/ui/Choices";
 import { CodeInput, FieldError, PasswordInput } from "~/ui/Field";
 import { Modal } from "~/ui/Modal";
+import { Switch } from "~/ui/Switch";
 import { toast } from "~/ui/Toast";
 
 const themes: { value: Theme; label: string; icon: string }[] = [
@@ -23,6 +26,7 @@ const themes: { value: Theme; label: string; icon: string }[] = [
 export default function Settings() {
   const navigate = useNavigate();
   const [theme, setCurrentTheme] = useState(getTheme);
+  const bee = useBee();
   const [open, setOpen] = useState<"password" | "totp" | null>(null);
   const close = () => setOpen(null);
 
@@ -50,6 +54,10 @@ export default function Settings() {
             className="grid w-full grid-cols-3 sm:flex sm:w-auto [&>*]:px-3"
           />
         </Row>
+        <section className="relative py-5">
+          <Switch label="Bee" checked={bee} onCheckedChange={setBee} />
+          <Bee mood={bee ? "flying" : "sleeping"} className="absolute end-22 top-4" />
+        </section>
         <Row title="Password">
           <Button variant="tonal" onClick={() => setOpen("password")}>
             Change password

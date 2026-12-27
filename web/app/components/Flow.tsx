@@ -1,9 +1,11 @@
 import { mdiOpenInNew, mdiSync } from "@mdi/js";
 import type { ReactNode } from "react";
 import type { Mode } from "~/api/types";
+import { useBee } from "~/lib/beeSetting";
 import { ExternalLink } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { cn } from "~/ui/styles";
+import { Bee, type Mood } from "./Bee";
 import { Cover } from "./Cover";
 
 export type FlowMember = {
@@ -22,6 +24,7 @@ const spoken: Record<Mode, string> = { send: "only sends", both: "sends and rece
 type Props<M extends FlowMember> = {
   members: M[];
   openable?: boolean;
+  mood?: Mood;
   caption: (member: M) => ReactNode;
 };
 
@@ -32,12 +35,14 @@ function size(albums: number, arrow: boolean) {
 }
 
 // albums that sync both ways are joined, arrows only point one way
-export function Flow<M extends FlowMember>({ members, openable, caption }: Props<M>) {
+export function Flow<M extends FlowMember>({ members, openable, mood, caption }: Props<M>) {
+  const bee = useBee();
   const groups = (["send", "both", "receive"] as const)
     .map((mode) => ({ mode, albums: members.filter((member) => member.mode === mode) }))
     .filter(({ albums }) => albums.length);
   return (
-    <div className={cn("flex w-full flex-wrap gap-y-4", openable ? "[--cover:10rem]" : "[--cover:7.5rem]")}>
+    <div className={cn("relative flex w-full flex-wrap gap-y-4", openable ? "[--cover:10rem]" : "[--cover:7.5rem]")}>
+      {bee && mood && <Bee mood={mood} className="absolute end-12 bottom-full z-1 -mb-0.5" />}
       {groups.map(({ mode, albums }, index) => (
         <div key={mode} className="flex" style={size(albums.length, index > 0)}>
           {index > 0 && <Arrow />}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useSyncs } from "~/api/syncs";
 import { bee, SIZE } from "~/lib/bee";
+import { BeeShape } from "./Bee";
 
 const LAP = 10_000;
 const GAP = 13;
@@ -31,7 +32,8 @@ function useLap(moving: boolean) {
 export function Logo({ className }: { className?: string }) {
   const id = useId();
   const { data } = useSyncs();
-  const { behind, transform, body, stripes, wings, eyes } = bee(useLap(!!data?.some(({ progress }) => progress)));
+  const flying = bee(useLap(!!data?.some(({ progress }) => progress)));
+  const { behind, transform, body, wings } = flying;
 
   const shape = (
     <g transform={transform} strokeWidth={(2 * GAP) / SIZE}>
@@ -42,26 +44,8 @@ export function Logo({ className }: { className?: string }) {
     </g>
   );
   const drawn = (
-    <g transform={transform}>
-      {wings.map((pair, index) =>
-        pair.map((wing, side) => (
-          <ellipse key={`${index} ${side}`} {...wing} className={index ? "fill-[#b9d3ff]" : "fill-[#8fb8ff]"} />
-        ))
-      )}
-      <clipPath id={`${id}body`}>
-        <ellipse {...body} />
-      </clipPath>
-      <g clipPath={`url(#${id}body)`}>
-        <ellipse {...body} className="fill-logo-yellow" />
-        <g transform={body.transform} fillRule="evenodd">
-          {stripes.map((d, index) => (
-            <path key={index} d={d} className={index % 2 ? "fill-logo-yellow" : "fill-[#4250af]"} />
-          ))}
-        </g>
-        {eyes.map((eye, index) => (
-          <circle key={index} {...eye} className="fill-white" />
-        ))}
-      </g>
+    <g transform={flying.transform}>
+      <BeeShape pose={flying} />
     </g>
   );
   const mask = (name: string, cut: ReactNode) => (

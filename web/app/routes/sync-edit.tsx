@@ -46,7 +46,6 @@ function Form({ sync, parent }: { sync: Sync; parent: string }) {
   return (
     <SyncForm
       initial={initial}
-      submitText="Save"
       onSubmit={async (body) => {
         putSync(await api.editSync(sync.id, body));
         goBack();

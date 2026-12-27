@@ -202,3 +202,55 @@ test("all cards of the overview have the same layout", async ({ page, open }) =>
   expect(layouts.length).toBeGreaterThan(4);
   expect(new Set(layouts).size).toBe(1);
 });
+
+test("the bee is off until it is turned on in the settings", async ({ page, open }) => {
+  const bees = page.locator("main svg[viewBox^='-']");
+  await open("full");
+  await expect(page.getByRole("progressbar").first()).toBeVisible();
+  await expect(bees).toHaveCount(0);
+
+  await page.goto("/settings");
+  const setting = page.getByRole("switch", { name: "Bee" });
+  await expect(setting).not.toBeChecked();
+  await setting.click();
+  await page.reload();
+  await expect(setting).toBeChecked();
+  await page.goto("/");
+  await expect(bees).not.toHaveCount(0);
+});
+
+test.describe("with the bee", () => {
+  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem("bee", "on")));
+
+  test("the bee shows how a sync is doing", async ({ page, open }) => {
+    await open("full");
+    const bee = (name: string, kind: string) => card(page, name).locator(`svg .animate-${kind}`);
+    await expect(bee("Familie", "hover")).toHaveCount(1);
+    await expect(bee("Hiking", "shiver")).toHaveCount(1);
+    await expect(bee("Hochzeit Anna & Jörg", "doze")).toHaveCount(3);
+    await expect(card(page, "Sommer in Südtirol").locator("svg[viewBox^='-']")).toHaveCount(0);
+
+    await card(page, "Familie").getByRole("button", { name: "Pause" }).click();
+    await expect(bee("Familie", "doze")).toHaveCount(3);
+    await expect(bee("Familie", "hover")).toHaveCount(0);
+  });
+
+  test("the bee stays visible without motion", async ({ page, open }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open("full", "/syncs/5");
+    const letters = page.locator("svg .animate-doze");
+    await expect(letters).toHaveCount(3);
+    await page.waitForTimeout(200);
+    for (const letter of await letters.all()) await expect(letter).toHaveCSS("opacity", "1");
+  });
+
+  test("the bee flies from the start button to the progress bar", async ({ page, open }) => {
+    await open("two", "/syncs/new");
+    await choose(page, "Home", /Hochzeit/);
+    await choose(page, "Parents", /Enkelkinder/);
+    await page.getByRole("button", { name: "Start sync" }).click();
+    await page.waitForFunction(() => document.documentElement.matches(":active-view-transition"));
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    await expect(page.locator("main svg .animate-hover")).toHaveCount(1);
+  });
+});

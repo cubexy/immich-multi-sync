@@ -9,6 +9,14 @@ const PATH = 178;
 const LENGTH = 118;
 const THICKNESS = 82;
 const stripes = [-74, -38, -4, 32, 64];
+const openWings = [
+  [-0.5, 78, 44],
+  [0.12, 74, 38]
+];
+const foldedWings = [
+  [-5, 92, 40],
+  [-2.6, 84, 34]
+];
 
 const { PI, abs, acos, asin, atan2, cos, hypot, max, min, sin, sqrt } = Math;
 const degrees = (angle: number) => (angle * 180) / PI;
@@ -25,14 +33,20 @@ const near: Vector = [0, sin(tilt), cos(tilt)];
 const up: Vector = [0, -cos(tilt), sin(tilt)];
 
 // from 0 to 1, pauses at rest
-export function bee(lap: number) {
-  const angle = radians(REST) - 2 * PI * lap + sin(2 * PI * lap);
+export const bee = (lap: number) => pose(degrees(radians(REST) - 2 * PI * lap + sin(2 * PI * lap)));
+
+export type Pose = ReturnType<typeof pose>;
+
+// 90 looks to the right, 180 at the viewer
+export function pose(degree: number, folded = false) {
+  const angle = radians(degree);
   const ahead = add(times(right, sin(angle)), times(near, -cos(angle)));
   const side = cross(ahead, up);
   const depth = ahead[2];
   const flat = hypot(ahead[0], ahead[1]);
   const scale = SIZE * (1 + 0.16 * sin(angle));
   return {
+    folded,
     behind: sin(angle) < 0,
     transform: `translate(${round(WIDTH * cos(angle))} ${round(PATH * sin(angle))}) scale(${scale.toFixed(3)})`,
     body: {
@@ -41,10 +55,9 @@ export function bee(lap: number) {
       transform: `rotate(${round(degrees(atan2(ahead[1], ahead[0])))})`
     },
     stripes: stripes.map((position) => cut(position, flat, depth)),
-    wings: [
-      [-0.5, 78, 44],
-      [0.12, 74, 38]
-    ].map(([lean, length, width]) => [-1, 1].map((left) => wing(ahead, side, left, lean, length, width))),
+    wings: (folded ? foldedWings : openWings).map(([lean, length, width]) =>
+      [-1, 1].map((left) => wing(ahead, side, left, lean, length, width))
+    ),
     eyes: [1, -1].map((left) => eye(ahead, side, left))
   };
 }
@@ -76,7 +89,7 @@ function wing(ahead: Vector, side: Vector, left: number, lean: number, length: n
   const long = times(direction, length / hypot(...direction));
   const wide = times(ahead, width);
   const thick = times(cross(long, wide), 24 / (length * width));
-  const [x, y] = add(times(up, THICKNESS * 0.72), times(ahead, 6 + 40 * lean), long);
+  const [x, y] = add(times(up, THICKNESS * 0.72), times(ahead, 6 + 40 * max(lean, -0.5)), long);
 
   // outline of an ellipsoid
   const sum = (a: number, b: number) => [long, wide, thick].reduce((sum, axis) => sum + axis[a] * axis[b], 0);

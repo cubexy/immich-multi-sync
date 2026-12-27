@@ -1,10 +1,21 @@
 import { mdiAlertCircle, mdiCheckCircle, mdiClockOutline, mdiPauseCircle, mdiStopCircle, mdiSync } from "@mdi/js";
 import type { Sync } from "~/api/types";
+import type { Mood } from "~/components/Bee";
 import type { Color } from "~/ui/styles";
 import { formatNumber, photos } from "./text";
 import { ago, until } from "./time";
 
 export type SyncState = { kind: string; text: string; color: Color; icon: string };
+
+const moods: Partial<Record<string, Mood>> = {
+  paused: "sleeping",
+  stopped: "sleeping",
+  unreachable: "worried",
+  failed: "worried",
+  partial: "worried"
+};
+
+export const moodOf = (sync: Sync) => moods[syncState(sync, Date.now()).kind];
 
 const phases = { comparing: "Comparing the albums", copying: "Copying", removing: "Removing" };
 

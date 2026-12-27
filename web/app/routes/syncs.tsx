@@ -8,6 +8,7 @@ import { Flow } from "~/components/Flow";
 import { Page } from "~/components/Page";
 import { Status } from "~/components/Status";
 import { SyncActions } from "~/components/SyncActions";
+import { moodOf } from "~/lib/syncState";
 import { LinkButton } from "~/ui/Button";
 
 export default function Syncs() {
@@ -59,6 +60,7 @@ function SyncCard({ sync }: { sync: Sync }) {
       </div>
       <Flow
         members={sync.members}
+        mood={moodOf(sync)}
         caption={(member) => <p className="leading-snug font-medium wrap-anywhere lg:truncate">{member.server_name}</p>}
       />
       <div className="relative mt-auto flex w-fit gap-2">
