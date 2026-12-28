@@ -3,7 +3,8 @@
 </p>
 <h1 align="center">Immich Multi Sync</h1>
 <p align="center">
-<img alt="GitHub Tag" src="https://img.shields.io/github/v/tag/cubexy/immich-multi-sync">
+<a href="https://github.com/cubexy/immich-multi-sync/actions/workflows/release.yml"><img alt="Release & Deploy" src="https://github.com/cubexy/immich-multi-sync/actions/workflows/release.yml/badge.svg"></a>
+<img alt="GitHub Release" src="https://img.shields.io/github/v/release/cubexy/immich-multi-sync">
 <img alt="GitHub Issues or Pull Requests" src="https://img.shields.io/github/issues/cubexy/immich-multi-sync">
 <img alt="Python badge" src="https://shields.io/badge/Python-3776AB?logo=Python&logoColor=FFF&style=flat-square">
 <img alt="TypeScript badge" src="https://shields.io/badge/TypeScript-3178C6?logo=TypeScript&logoColor=FFF&style=flat-square">
@@ -89,6 +90,15 @@ The container needs free disk space for the largest files it copies.
 4. **Start sync** begins with the first run right away
 
 A sync can be paused, resumed, started by hand and changed at any time. Pausing stops a running copy and nothing is copied twice afterwards. Deleting a sync leaves all photos where they are.
+
+### Updating
+
+Run this in the folder of the `docker-compose.yml`. Servers and syncs stay.
+
+```sh
+docker compose pull
+docker compose up -d
+```
 
 ### Lost password or authenticator
 
